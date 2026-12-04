@@ -253,7 +253,6 @@ function shell(inner){
       <div class="spacer"></div>
       <span id="tbSlot"></span>
       <div class="spacer"></div>
-      <span id="tbBack"></span>
       <button class="btn btn-ghost btn-sm" id="homeBtn" title="Zur Tool-Auswahl" style="margin-right:8px">🏠</button>
       <button class="btn btn-ghost btn-sm" id="themeBtn" title="Design wechseln" style="margin-right:8px">🌗</button>
       ${roleBadge}
@@ -1539,9 +1538,8 @@ async function solveAssignment(assignmentId){
   { const b=document.createElement("button"); b.className="btn btn-primary"; b.id="btnSubmit"; b.textContent="📤 Abgeben"; mountAbgeben._b=b; }
   { const u=document.createElement("button"); u.type="button"; u.className="abg-auf"; u.title="Meine Abgaben einblenden";
     u.setAttribute("aria-label","Meine Abgaben einblenden"); u.innerHTML=`<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="2.2"/><line x1="10.5" y1="1" x2="10.5" y2="13"/><path d="M7.2 4.6 5 7l2.2 2.4"/></svg>`; mountAbgeben._auf=u; }
-  { const tb=document.getElementById("tbBack"); if(tb) tb.innerHTML=`<button class="btn btn-ghost btn-sm" id="tbBackBtn">← zurück</button>`; }
   document.getElementById("view").innerHTML = `
-    <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
+    <div class="page-head" style="gap:12px"><button class="crumb" id="back">← zurück</button><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
     ${a.description?`<div class="card ab-desc"><b>Aufgabe:</b> ${esc(a.description)}${a.goal?`<div class="muted" style="margin-top:5px;font-size:13px">🎯 Ziel: ${esc(goalLabel(a.goal))}${esc(weltenLabel(a))}</div>`:""}</div>`:""}
     ${a.hint?`<div id="hintBox" class="ab-note hint" style="display:none"><div>💡 ${esc(a.hint)}</div></div>`:""}
     <div id="curComment">${curComment?rueckmeldungHtml(curComment.body):""}</div>
@@ -1573,7 +1571,7 @@ async function solveAssignment(assignmentId){
     <div id="outGrip" title="Höhe der Ausgabe ziehen"></div>
     <div id="solveOutHome"></div>
     <span id="draftMsg"></span>`;
-  { const tb=document.getElementById("tbBackBtn"); if(tb) tb.onclick=()=> studentClassView(a.class_id); }
+  document.getElementById("back").onclick = ()=> studentClassView(a.class_id);
   { const x=document.getElementById("draftNoteX"); if(x) x.onclick=()=>{ const dn=document.getElementById("draftNote"); if(dn) dn.innerHTML=""; }; }
   wireCockpit(a);
   if(a.hint){ const hb=document.getElementById("hintBox"), bh=document.getElementById("btnHint"); if(hb&&bh) bh.onclick=()=>{ const show=hb.style.display==="none"; hb.style.display=show?"":"none"; bh.textContent=show?"💡 Tipp verbergen":"💡 Tipp anzeigen"; }; }
@@ -5130,7 +5128,7 @@ async function javaSandboxProject(projectId){
 
 const PATCH_NOTES = [
   { v:"2.47", date:"29. August 2026", title:"🖥️ Cockpit-Ansicht · ✨ Feinschliff mit Leben", items:[
-    `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile (standardmäßig 3 Zeilen) sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen. <b>📤 Abgeben</b> sitzt rechts in der Werkzeugleiste über deinem Programm, „← zurück" und 🏠 oben rechts in der Kopfleiste.`,
+    `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile (standardmäßig 3 Zeilen) sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen. <b>📤 Abgeben</b> sitzt rechts in der Werkzeugleiste über deinem Programm, „← zurück" links neben dem Titel, 🏠 oben rechts in der Kopfleiste.`,
     `<b>Abgaben zuklappen:</b> Am Desktop klappt ein kleines Symbol oben rechts im Fenster „Meine Abgaben" die Spalte ein (der Platz geht an den Code, das Territorium bleibt stehen). Das passende Symbol oben rechts im Code-Fenster klappt sie wieder aus.`,
     `<b>Fürs iPad:</b> Auf schmaleren Bildschirmen (Territorium und Code 50:50) erscheint oben ein Umschalter <b>📝 Programm | 🗂️ Abgaben</b>. Die Abgaben gleiten mit einer Animation über das Code-Fenster – das Territorium bleibt sichtbar, so lässt sich eine geöffnete Abgabe direkt laufen lassen.`,
     `<b>Kleine Fenster:</b> Wird es in der Höhe eng, wird zuerst die Ausgabe etwas kleiner. Reicht das nicht, darf die Seite scrollen, und Territorium, Code und Abgaben behalten eine bedienbare Mindesthöhe, statt zusammengequetscht zu werden.`,
