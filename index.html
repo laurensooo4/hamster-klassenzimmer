@@ -260,7 +260,7 @@
      Ausgabe sitzt unten am Bildschirmrand, ihr Griff zieht die Hoehe.
      Mobil (unter 1280 px): Territorium|Code 50:50, "Meine Abgaben" tauscht
      das Territorium aus. */
-  .container.weit{max-width:none;height:calc(100vh - 58px);display:flex;flex-direction:column;overflow:hidden;padding:8px 18px 10px}
+  .container.weit{max-width:none;height:calc(100vh - 86px);display:flex;flex-direction:column;overflow:hidden;padding:8px 18px 10px}  /* 86 = Kopfleiste 58 + fixe Fusszeile 28 */
   .weit .page-head{margin:0 0 6px;flex:0 0 auto}
   .weit .page-head h2{font-size:22px}
   .weit > .card,.weit > div{flex:0 0 auto}
@@ -296,6 +296,9 @@
   .side-pane .sp-body .list{display:flex;flex-direction:column;gap:8px}
   .side-pane .sp-foot{flex:0 0 auto;border-top:1px solid var(--line2);padding:10px 12px;background:var(--bg)}
   /* Ausgabe: unten fixiert, Hoehe am Griff ziehbar */
+  #aktRow{flex:0 0 auto}
+  #aktRow:not(:has(> :not([style*="display:none"]):not(:empty))){display:none!important}
+  #aktRow > *{margin-top:6px}
   #outGrip{flex:0 0 auto;height:11px;margin:4px 0 2px;cursor:ns-resize;display:flex;align-items:center;justify-content:center}
   #outGrip::after{content:"";width:56px;height:3px;border-radius:2px;background:var(--muted);opacity:.35}
   #outGrip:hover::after{opacity:.7;background:#1cb0f6}
@@ -339,7 +342,7 @@
   <script src="filiusview.js?v=h6"></script>
   <script src="javaengine.js?v=j2"></script>
   <script src="javaview.js?v=j5"></script>
-  <script src="app.js?v=h62"></script>
+  <script src="app.js?v=h63"></script>
   <script src="polish.js?v=1"></script>
 </body>
 </html>

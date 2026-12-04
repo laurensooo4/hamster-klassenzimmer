@@ -1429,11 +1429,6 @@ async function solveAssignment(assignmentId){
       <div class="ck-main">
         <div id="solveWeltBarHome"><div class="card" id="solveWeltBar" style="margin-bottom:8px;padding:8px 12px;display:none"></div></div>
         <div id="solveHost"></div>
-        <div style="display:flex;gap:10px;margin-top:6px;align-items:center;flex-wrap:wrap;flex:0 0 auto">
-          <button class="btn btn-ghost btn-sm" id="btnToLive" style="display:none">↺ Zur aktuellen Version</button>
-          ${samples.length?`<button class="btn btn-ghost btn-sm" id="btnSamples">🏆 Musterlösung${samples.length>1?"en":""} ansehen</button>`:""}
-          <span id="submitMsg" class="muted" style="font-size:13px"></span>
-        </div>
       </div>
       <div class="ck-split" id="ckSplit" title="Breite der Abgaben-Spalte ziehen"></div>
       <aside class="ck-side">
@@ -1447,6 +1442,11 @@ async function solveAssignment(assignmentId){
           </div>
         </div>
       </aside>
+    </div>
+    <div id="aktRow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;flex:0 0 auto">
+      <button class="btn btn-ghost btn-sm" id="btnToLive" style="display:none">↺ Zur aktuellen Version</button>
+      ${samples.length?`<button class="btn btn-ghost btn-sm" id="btnSamples">🏆 Musterlösung${samples.length>1?"en":""} ansehen</button>`:""}
+      <span id="submitMsg" class="muted" style="font-size:13px"></span>
     </div>
     <div id="outGrip" title="Höhe der Ausgabe ziehen"></div>
     <div id="solveOutHome"></div>
