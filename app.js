@@ -1360,14 +1360,20 @@ function wireCockpit(a){
     if(oh>=44){ const home=document.getElementById("solveOutHome"); if(home){ home.style.setProperty("--outH", Math.min(oh, innerHeight*0.55)+"px"); home.dataset.manuell="1"; } }
   }catch(e){}
 
-  /* Desktop: "Meine Abgaben" blendet die rechte Spalte aus/ein */
-  if(btn) btn.onclick=()=>{
+  /* Desktop: X im Abgabenfenster klappt die Spalte zu, das Symbol oben rechts
+     im Code-Fenster wieder auf. Der Platz geht an den Code bzw. kommt von ihm,
+     das Territorium bleibt stehen. Auf dem iPad gibt es beides nicht (Umschalter). */
+  const setzeAbgaben=(zeigen)=>{
     if(!desktop()) return;
     const t=terrBreitePx();
-    ck.classList.toggle("ohne-abg");
+    ck.classList.toggle("ohne-abg", !zeigen);
     halteTerritorium(t);
-    try{ localStorage.setItem("hamAbgAus", ck.classList.contains("ohne-abg")?"1":"0"); }catch(e){}
+    try{ localStorage.setItem("hamAbgAus", zeigen?"0":"1"); }catch(e){}
+    cockpitLayout();
   };
+  { const zu=document.getElementById("abgZu");
+    if(zu) zu.onclick=()=> setzeAbgaben(false); }
+  if(mountAbgeben._auf) mountAbgeben._auf.onclick=()=> setzeAbgaben(true);
   /* iPad/schmal: Pillen-Umschalter - die Abgaben schieben sich ueber den Code */
   const sw=document.getElementById("scSwitch");
   if(sw) sw.querySelectorAll("button[data-m]").forEach(b=> b.onclick=()=>{
@@ -1480,6 +1486,10 @@ function cockpitHoehe(vh){
 function mountAbgeben(){
   const b=mountAbgeben._b, slot=document.querySelector("#solveHost .edslot");
   if(b && slot && b.parentNode!==slot) slot.appendChild(b);
+  /* Ausklapp-Symbol oben rechts im Code-Fenster (sichtbar nur, wenn die
+     Abgaben am Desktop zugeklappt sind - per CSS) */
+  const u=mountAbgeben._auf, ph=document.querySelector("#solveHost .phslot");
+  if(u && ph && u.parentNode!==ph) ph.appendChild(u);
 }
 function mountKonsole(){
   const home=document.getElementById("solveOutHome");
@@ -1529,9 +1539,11 @@ async function solveAssignment(assignmentId){
      zwei Spalten 50:50; "Meine Abgaben" tauscht das Territorium aus. */
   { const v=document.getElementById("view"); if(v) v.classList.add("weit"); }
   { const b=document.createElement("button"); b.className="btn btn-primary"; b.id="btnSubmit"; b.textContent="📤 Abgeben"; mountAbgeben._b=b; }
+  { const u=document.createElement("button"); u.type="button"; u.className="abg-auf"; u.title="Meine Abgaben einblenden";
+    u.setAttribute("aria-label","Meine Abgaben einblenden"); u.innerHTML=`<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="2.2"/><line x1="10.5" y1="1" x2="10.5" y2="13"/><path d="M7.2 4.6 5 7l2.2 2.4"/></svg>`; mountAbgeben._auf=u; }
   { const tb=document.getElementById("tbBack"); if(tb) tb.innerHTML=`<button class="btn btn-ghost btn-sm" id="tbBackBtn">← zurück</button>`; }
   document.getElementById("view").innerHTML = `
-    <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<button class="btn btn-ghost btn-sm" id="btnAbgToggle">🗂️ Meine Abgaben</button><div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
+    <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
     ${a.description?`<div class="card ab-desc"><b>Aufgabe:</b> ${esc(a.description)}${a.goal?`<div class="muted" style="margin-top:5px;font-size:13px">🎯 Ziel: ${esc(goalLabel(a.goal))}${esc(weltenLabel(a))}</div>`:""}</div>`:""}
     ${a.hint?`<div id="hintBox" class="ab-note hint" style="display:none"><div>💡 ${esc(a.hint)}</div></div>`:""}
     <div id="curComment">${curComment?rueckmeldungHtml(curComment.body):""}</div>
@@ -1545,7 +1557,7 @@ async function solveAssignment(assignmentId){
       <div class="ck-split" id="ckSplit" title="Breite der Abgaben-Spalte ziehen"></div>
       <aside class="ck-side">
         <div class="side-pane">
-          <div class="sp-head">🗂️ Meine Abgaben <span class="badge gray" id="histCount" style="display:none">0</span></div>
+          <div class="sp-head"><button type="button" class="sp-x" id="abgZu" title="Abgaben ausblenden" aria-label="Abgaben ausblenden">✕</button>🗂️ Meine Abgaben <span class="badge gray" id="histCount" style="display:none">0</span></div>
           <div class="sp-body" id="histCard"></div>
           <div class="sp-foot" id="myNoteCard">
             <h3 style="margin:0 0 8px;font-size:15px">✍️ Mein Kommentar an die Lehrkraft <span class="muted" style="font-weight:600;font-size:12px">(optional, zur geöffneten Abgabe)</span></h3>
@@ -5121,7 +5133,7 @@ async function javaSandboxProject(projectId){
 const PATCH_NOTES = [
   { v:"2.47", date:"29. August 2026", title:"🖥️ Cockpit-Ansicht · ✨ Feinschliff mit Leben", items:[
     `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile (standardmäßig 3 Zeilen) sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen. <b>📤 Abgeben</b> sitzt rechts in der Werkzeugleiste über deinem Programm, „← zurück" und 🏠 oben rechts in der Kopfleiste.`,
-    `<b>„🗂️ Meine Abgaben"-Knopf</b> rechts neben der Überschrift: Am Desktop blendet er die Abgaben-Spalte aus (der Platz geht an den Code, das Territorium bleibt stehen) und wieder ein.`,
+    `<b>Abgaben zuklappen:</b> Am Desktop schließt das ✕ oben links im Fenster „Meine Abgaben" die Spalte (der Platz geht an den Code, das Territorium bleibt stehen). Ein kleines Symbol oben rechts im Code-Fenster klappt sie wieder auf.`,
     `<b>Fürs iPad:</b> Auf schmaleren Bildschirmen (Territorium und Code 50:50) erscheint oben ein Umschalter <b>📝 Programm | 🗂️ Abgaben</b>. Die Abgaben gleiten mit einer Animation über das Code-Fenster – das Territorium bleibt sichtbar, so lässt sich eine geöffnete Abgabe direkt laufen lassen.`,
     `<b>Kleine Fenster:</b> Wird es in der Höhe eng, wird zuerst die Ausgabe etwas kleiner. Reicht das nicht, darf die Seite scrollen, und Territorium, Code und Abgaben behalten eine bedienbare Mindesthöhe, statt zusammengequetscht zu werden.`,
     `<b>Dunkelmodus:</b> Tipp, Rückmeldung der Lehrkraft und der Hinweis „Weiter, wo du warst" waren im Dunkelmodus hell hinterlegt und kaum lesbar – jetzt passend dunkel und kompakter. Der Hinweis „Weiter, wo du warst" lässt sich mit ✕ schließen.`,
@@ -5500,7 +5512,7 @@ function patchNotesDialog(){
 }
 
 /* ---------- Footer: Versionsnummer (aus den Patch-Notes) + Copyright ---------- */
-const APP_BUILD = "2026-12-04 17:00";   // letztes Update (im Patch-Notes-Dialog angezeigt)
+const APP_BUILD = "2026-12-04 17:30";   // letztes Update (im Patch-Notes-Dialog angezeigt)
 /* ============================================================================
    Browser-Zurück (SPA-History) + Favicon/Titel je Tool
    ============================================================================ */

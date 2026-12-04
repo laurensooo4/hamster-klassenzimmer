@@ -704,6 +704,8 @@ function injectStyles(){
   .hv .edbar .cbtn{padding:4px 13px;font-size:16px;line-height:1.2}
   .hv .edbar .edslot{margin-left:auto;display:flex;align-items:center;gap:6px}
   .hv .edbar .edslot:empty{display:none}
+  .hv .hv-ph .phslot{margin:-4px 0 -4px auto;display:flex;align-items:center;gap:6px}
+  .hv .hv-ph .phslot:empty{display:none}
   /* Die Pfeil-Zeichen wirken ungedreht "kopflastig" - Rueckgaengig zeigt um
      90° gegen den Uhrzeigersinn gedreht nach links, Wiederholen nach rechts. */
   .hv .edbar .eundo .pf{display:inline-block;transform:rotate(-90deg)}
@@ -814,7 +816,7 @@ class HamsterView{
     this.el.className = "hv"+(hasEditor?"":" solo")+(this.fill?" fill":"");
     const editorPane = hasEditor ? `
       <div class="hv-pane">
-        <div class="hv-ph">📝 ${m==="view"?"Abgegebener Code":"Dein Programm"}</div>
+        <div class="hv-ph">📝 ${m==="view"?"Abgegebener Code":"Dein Programm"}<span class="phslot"></span></div>
         ${m==="solve"?'<div class="edbar"><button class="cbtn eundo" type="button" title="Rückgängig (Strg+Z)"><span class="pf">↺</span></button><button class="cbtn eredo" type="button" title="Wiederholen (Strg+Y)"><span class="pf">↻</span></button><span style="font-size:11px;color:var(--muted,#7a8aa0)">Rückgängig · Wiederholen</span><span class="edslot"></span></div>':''}
         <div class="editor">
           <div class="gut"><div class="gutInner">1</div></div>
