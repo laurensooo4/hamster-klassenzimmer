@@ -1228,8 +1228,37 @@ function halteTerritorium(terrPx){
   el.style.setProperty("--edwA", terrPx+"fr");
   el.style.setProperty("--edwB", codePx+"fr");
 }
+/* Regler-Striche pixelgenau: Breite = ganze Zahl Bildschirmpixel, Position auf
+   das Pixelraster gerundet. Sonst landet bei Zoom/Skalierung (z. B. 105 %) der
+   eine Strich auf einer krummen Position und sieht anders dick aus. */
+function rastereRegler(){
+  const dpr=window.devicePixelRatio||1;
+  const w=Math.max(1, Math.round(3*dpr))/dpr;
+  document.querySelectorAll(".cockpit .hv-vsplit, .cockpit .ck-split").forEach(el=>{
+    const r=el.getBoundingClientRect(); if(!r.width) return;
+    const ideal=r.left+(r.width-w)/2;
+    const snap=Math.round(ideal*dpr)/dpr;
+    el.style.setProperty("--strichW", w+"px");
+    el.style.setProperty("--snap", (snap-ideal)+"px");
+  });
+}
 function wireCockpit(a){
   const ck=document.getElementById("cockpit");
+  { let t=null; const neu=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=null; rastereRegler(); }); setTimeout(()=>{ if(t){ cancelAnimationFrame(t); t=null; rastereRegler(); } },60); };
+    if(window.__ckRO){ try{ window.__ckRO.disconnect(); }catch(e){} }
+    if(typeof ResizeObserver!=="undefined"){
+      window.__ckRO=new ResizeObserver(neu);
+      ck.querySelectorAll(".ck-main,.ck-side,.hv-pane").forEach(el=> window.__ckRO.observe(el));
+      window.__ckRO.observe(ck);
+    }
+    if(window.__ckRZ) window.removeEventListener("resize", window.__ckRZ);
+    window.__ckRZ=neu; window.addEventListener("resize", neu);
+    /* Waehrend eines Zieh-Vorgangs (egal welcher Regler) und danach direkt
+       nachrasten - unabhaengig davon, ob der ResizeObserver gerade feuert. */
+    if(window.__ckPM){ document.removeEventListener("pointermove", window.__ckPM); document.removeEventListener("pointerup", window.__ckPM); }
+    window.__ckPM=(e)=>{ if(e.type==="pointerup" || e.buttons) setTimeout(rastereRegler, 0); };
+    document.addEventListener("pointermove", window.__ckPM); document.addEventListener("pointerup", window.__ckPM);
+    setTimeout(rastereRegler, 0); }
   const btn=document.getElementById("btnAbgToggle");
   const mq=window.matchMedia("(min-width:1280px)");
   const desktop=()=> mq.matches;

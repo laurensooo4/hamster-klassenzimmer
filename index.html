@@ -288,6 +288,10 @@
   .ck-split{cursor:ew-resize;display:flex;align-items:center;justify-content:center}
   .ck-split::after{content:"";width:3px;height:44px;border-radius:2px;background:var(--muted);opacity:.35}
   .ck-split:hover::after{opacity:.7;background:#1cb0f6}
+  /* Beide Regler-Striche auf ganze Bildschirmpixel einrasten (rastereRegler in
+     app.js): bei krummem Skalierungsfaktor wuerde sonst einer verschmiert und
+     wirkte duenner/dicker als der andere. */
+  .cockpit .hv .hv-vsplit::after,.cockpit .ck-split::after{width:var(--strichW,3px);transform:translateX(var(--snap,0px))}
   .ck-side{min-width:0;min-height:0}
   .side-pane{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden;
     display:flex;flex-direction:column;height:100%;min-height:0}
@@ -342,7 +346,7 @@
   <script src="filiusview.js?v=h6"></script>
   <script src="javaengine.js?v=j2"></script>
   <script src="javaview.js?v=j5"></script>
-  <script src="app.js?v=h64"></script>
+  <script src="app.js?v=h65"></script>
   <script src="polish.js?v=1"></script>
 </body>
 </html>
