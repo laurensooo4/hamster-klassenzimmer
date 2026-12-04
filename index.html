@@ -260,7 +260,38 @@
      Ausgabe sitzt unten am Bildschirmrand, ihr Griff zieht die Hoehe.
      Mobil (unter 1280 px): Territorium|Code 50:50, "Meine Abgaben" tauscht
      das Territorium aus. */
-  .container.weit{max-width:none;height:calc(100vh - 86px);display:flex;flex-direction:column;overflow:hidden;padding:8px 18px 10px}  /* 86 = Kopfleiste 58 + fixe Fusszeile 28 */
+  .container.weit{max-width:none;height:calc(100vh - var(--tbH,58px) - 28px);display:flex;flex-direction:column;overflow:hidden;padding:8px 18px 10px}  /* Kopfleiste (gemessen) + fixe Fusszeile 28 */
+  @supports (height:100dvh){ .container.weit{height:calc(100dvh - var(--tbH,58px) - 28px)} }
+  /* Zu niedriges Fenster: Seite darf scrollen, Cockpit behaelt eine bedienbare Hoehe */
+  .container.weit.eng{height:auto!important;overflow:visible;padding-bottom:40px}
+  .weit.eng .cockpit{flex:none!important;height:var(--ckH,400px);scroll-margin-top:calc(var(--tbH,58px) + 8px)}
+  /* Hinweiskarten der Aufgabenseite - kompakt, mit Dunkelmodus */
+  .ab-note{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;padding:8px 13px;border:1.5px solid;border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+  .ab-note > div{flex:1;min-width:0}
+  .ab-note.info{background:#eef6ff;border-color:#bcd9f5}
+  .ab-note.draft{background:#f0f7ff;border-color:#bcd9f5;font-size:13px}
+  .ab-note.hint{background:#fffaf0;border-color:#f3dca8}
+  .ab-note .ab-x{flex:0 0 auto;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:13px;line-height:1;padding:3px 4px;border-radius:6px}
+  .ab-note .ab-x:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+  :root[data-theme="dark"] .ab-note.info,:root[data-theme="dark"] .ab-note.draft{background:#15263a;border-color:#27486a}
+  :root[data-theme="dark"] .ab-note.hint{background:#2a2410;border-color:#5a4a1c}
+  :root[data-theme="dark"] .ab-note .ab-x:hover{background:rgba(255,255,255,.08)}
+  :root[data-theme="dark"] .editnote{background:#2a2410;border-color:#5a4a1c;color:#f0c870}
+  /* Kopfleiste auf schmalen Bildschirmen: nichts bricht um */
+  .topbar .btn,.topbar .badge,.topbar .chip{white-space:nowrap}
+  @media (max-width:1100px){ .topbar .tbtool{display:none} }
+  @media (max-width:900px){ .topbar{gap:8px} .topbar .brand{font-size:0;gap:0} .topbar .brand .h{font-size:24px} }
+  /* Pillen-Umschalter Programm | Abgaben (nur iPad/schmal sichtbar) */
+  .sc-switch{display:none;position:relative;grid-template-columns:1fr 1fr;background:var(--line2);border-radius:999px;padding:3px;flex:0 0 auto}
+  .sc-switch .pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--card);
+    box-shadow:0 1px 5px rgba(40,60,90,.2);transition:transform .32s cubic-bezier(.3,1.25,.4,1)}
+  .sc-switch.abg .pill{transform:translateX(100%)}
+  .sc-switch button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:800;font-size:13px;color:var(--muted);
+    padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .2s}
+  .sc-switch button.on{color:var(--ink)}
+  .sc-switch button:not(.on):hover{color:var(--ink)}
+  :root[data-theme="dark"] .sc-switch{background:#141a22}
+  :root[data-theme="dark"] .sc-switch .pill{background:#2b3442}
   .weit .page-head{margin:0 0 6px;flex:0 0 auto}
   .weit .page-head h2{font-size:22px}
   .weit > .card,.weit > div{flex:0 0 auto}
@@ -298,6 +329,8 @@
   .side-pane .sp-head{padding:8px 12px;border-bottom:1px solid var(--line2);font-weight:800;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex:0 0 auto}
   .side-pane .sp-body{flex:1;overflow:auto;padding:10px 12px;min-height:0}
   .side-pane .sp-body .list{display:flex;flex-direction:column;gap:8px}
+  .side-pane .row .t{white-space:nowrap}   /* Datum nie umbrechen; Badge/Knopf duerfen in die naechste Zeile */
+  .side-pane .row .grow{min-width:0}
   .side-pane .sp-foot{flex:0 0 auto;border-top:1px solid var(--line2);padding:10px 12px;background:var(--bg)}
   /* Ausgabe: unten fixiert, Hoehe am Griff ziehbar */
   #aktRow{flex:0 0 auto}
@@ -307,19 +340,25 @@
   #outGrip::after{content:"";width:56px;height:3px;border-radius:2px;background:var(--muted);opacity:.35}
   #outGrip:hover::after{opacity:.7;background:#1cb0f6}
   #solveOutHome{flex:0 0 auto;display:block}
-  #solveOutHome .out{height:var(--outH,110px)!important;min-height:44px;max-height:55vh;resize:none}
+  #solveOutHome .out{height:var(--outEff,var(--outH,110px))!important;min-height:44px;max-height:55vh;resize:none}
   #draftMsg{position:fixed;top:62px;right:16px;z-index:30;font-size:12px;color:var(--muted);
     background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 10px;
     box-shadow:var(--shadow);pointer-events:none}
   #draftMsg:empty{display:none}
   @media (max-width:1279px){
-    .cockpit{grid-template-columns:minmax(0,1fr) 0 0}
-    .ck-split,.ck-side{display:none}
+    .cockpit{grid-template-columns:minmax(0,1fr) 0 0;overflow:hidden}
+    .ck-split{display:none}
+    #btnAbgToggle{display:none}
+    .sc-switch{display:grid}
     .cockpit .hv{--edwA:1fr;--edwB:1fr}
-    .cockpit.mob-abg .hv-main > .hv-pane:nth-child(3){visibility:hidden}
-    /* Overlay im selben Rasterfeld wie die Hauptspalte - absolute Positionierung
-       wuerde sich am (leeren) dritten Rasterfeld ausrichten und rechts landen. */
-    .cockpit.mob-abg .ck-side{display:block;grid-column:1;grid-row:1;justify-self:start;width:calc(50% - 5px);height:100%;z-index:5}
+    /* Abgaben liegen deckungsgleich ueber dem Code-Fenster (Masse aus
+       setzeAbgabenOverlay) und gleiten von rechts herein. */
+    .cockpit .ck-side,.cockpit.ohne-abg .ck-side{display:block!important;position:absolute;
+      left:var(--ovL,50%);top:var(--ovT,0px);width:var(--ovW,50%);height:var(--ovH,100%);z-index:5;
+      transform:translateX(calc(100% + 40px));visibility:hidden;
+      transition:transform .38s cubic-bezier(.3,1.05,.4,1),visibility 0s linear .38s}
+    .cockpit.mob-abg .ck-side{transform:none;visibility:visible;
+      transition:transform .38s cubic-bezier(.3,1.05,.4,1),visibility 0s}
   }
   
 </style>
@@ -346,7 +385,7 @@
   <script src="filiusview.js?v=h6"></script>
   <script src="javaengine.js?v=j2"></script>
   <script src="javaview.js?v=j5"></script>
-  <script src="app.js?v=h65"></script>
+  <script src="app.js?v=h66"></script>
   <script src="polish.js?v=1"></script>
 </body>
 </html>

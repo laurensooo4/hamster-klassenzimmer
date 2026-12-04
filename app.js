@@ -249,7 +249,7 @@ function shell(inner){
   app().innerHTML = `
     <div class="topbar">
       <div class="brand"><img class="blogo" src="logo-gywem.png" alt="" onerror="this.outerHTML='<span class=&quot;h&quot;>${HAMSTER}</span>'"> Informatik am Gymnasium Wesermünde</div>
-      ${ACTIVE_TOOL?`<span style="margin-left:9px;font-weight:800;font-size:13.5px;color:var(--muted)">${esc((TOOLS.find(t=>t.id===ACTIVE_TOOL)||{}).name||"")}</span>`:""}
+      ${ACTIVE_TOOL?`<span class="tbtool" style="margin-left:9px;font-weight:800;font-size:13.5px;color:var(--muted)">${esc((TOOLS.find(t=>t.id===ACTIVE_TOOL)||{}).name||"")}</span>`:""}
       <div class="spacer"></div>
       <span id="tbSlot"></span>
       <div class="spacer"></div>
@@ -1242,23 +1242,91 @@ function rastereRegler(){
     el.style.setProperty("--snap", (snap-ideal)+"px");
   });
 }
+/* Hoehe der Aufgabenseite. Die Seite scrollt normalerweise nicht; Spalten
+   und Ausgabe teilen sich den Bildschirm. Wird es zu eng, in zwei Stufen:
+   1) die Ausgabe schrumpft automatisch (bis 64 px) - ausser jemand hat sie
+      selbst gezogen, dann gilt seine Hoehe;
+   2) reicht das nicht, darf die Seite scrollen: das Cockpit behaelt dann eine
+      bedienbare Mindesthoehe und fuellt zusammen mit der Ausgabe genau einen
+      Bildschirm, die Infokarten darueber scrollen weg.
+   Gerechnet wird mit der Hoehe, die ohne Eingriff zur Verfuegung stuende -
+   so kann der Modus nicht hin- und herspringen. */
+const CK_MIN = 400, OUT_MIN = 64;
+function pruefeHoehe(){
+  const v=document.getElementById("view"), ck=document.getElementById("cockpit");
+  if(!v || !ck || !v.classList.contains("weit")) return;
+  const tb=document.querySelector(".topbar"), tbH=tb ? Math.round(tb.getBoundingClientRect().height) : 58;
+  v.style.setProperty("--tbH", tbH+"px");
+  const home=document.getElementById("solveOutHome"), out=home && home.querySelector(".out");
+  const geschrumpft=parseFloat((home && home.dataset.schrumpf) || "0") || 0;
+  let rest=0;
+  for(const k of v.children){
+    if(k===ck) continue;
+    const s=getComputedStyle(k); if(s.position==="fixed" || s.display==="none") continue;
+    rest += k.getBoundingClientRect().height + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
+  }
+  rest += geschrumpft;                       // so rechnen, als waere die Ausgabe in Wunschhoehe
+  const vs=getComputedStyle(v);
+  const hoehe=window.innerHeight - tbH - 28 - parseFloat(vs.paddingTop) - parseFloat(vs.paddingBottom);
+  const frei=hoehe - rest;
+  const outWunsch=(out ? out.getBoundingClientRect().height : 0) + geschrumpft;
+  const darfSchrumpfen=home && home.dataset.manuell!=="1";
+  let schrumpf=0, eng=false;
+  if(frei < CK_MIN){
+    const fehlt=CK_MIN - frei;
+    if(darfSchrumpfen && fehlt <= outWunsch - OUT_MIN) schrumpf=Math.ceil(fehlt);
+    else eng=true;
+  }
+  if(home){
+    home.dataset.schrumpf=String(schrumpf);
+    if(schrumpf>0) home.style.setProperty("--outEff", (outWunsch - schrumpf)+"px");
+    else home.style.removeProperty("--outEff");
+  }
+  v.classList.toggle("eng", eng);
+  if(eng){
+    const unten=rest - [...v.children].filter(k=>k!==ck && k!==home && getComputedStyle(k).position!=="fixed")
+      .filter(k=>{ const r=k.getBoundingClientRect(), c=ck.getBoundingClientRect(); return r.top < c.top; })
+      .reduce((s,k)=>{ const st=getComputedStyle(k); return s + k.getBoundingClientRect().height + parseFloat(st.marginTop) + parseFloat(st.marginBottom); },0);
+    const h=Math.max(CK_MIN, window.innerHeight - tbH - 28 - unten - 20);
+    ck.style.setProperty("--ckH", Math.round(h)+"px");
+  } else ck.style.removeProperty("--ckH");
+}
+/* iPad: die Abgaben liegen exakt ueber dem Code-Fenster - auch wenn der
+   Regler zwischen Territorium und Code verschoben wurde. */
+function setzeAbgabenOverlay(){
+  const ck=document.getElementById("cockpit"); if(!ck) return;
+  if(window.matchMedia("(min-width:1280px)").matches) return;
+  const hv=ck.querySelector(".hv-main"); if(!hv || !hv.children[0]) return;
+  const c=ck.getBoundingClientRect(), r=hv.children[0].getBoundingClientRect();
+  if(!r.width) return;
+  ck.style.setProperty("--ovL", (r.left-c.left)+"px");
+  ck.style.setProperty("--ovT", (r.top-c.top)+"px");
+  ck.style.setProperty("--ovW", r.width+"px");
+  ck.style.setProperty("--ovH", r.height+"px");
+}
+function cockpitLayout(){ pruefeHoehe(); setzeAbgabenOverlay(); rastereRegler(); }
 function wireCockpit(a){
   const ck=document.getElementById("cockpit");
-  { let t=null; const neu=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=null; rastereRegler(); }); setTimeout(()=>{ if(t){ cancelAnimationFrame(t); t=null; rastereRegler(); } },60); };
+  { let t=null; const neu=()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=null; cockpitLayout(); }); setTimeout(()=>{ if(t){ cancelAnimationFrame(t); t=null; cockpitLayout(); } },60); };
     if(window.__ckRO){ try{ window.__ckRO.disconnect(); }catch(e){} }
     if(typeof ResizeObserver!=="undefined"){
       window.__ckRO=new ResizeObserver(neu);
       ck.querySelectorAll(".ck-main,.ck-side,.hv-pane").forEach(el=> window.__ckRO.observe(el));
       window.__ckRO.observe(ck);
+      /* auch die Karten ueber/unter dem Cockpit: Tipp ein/aus, Hinweis zu,
+         Rueckmeldung beim Versionswechsel - alles aendert die freie Hoehe */
+      const v=document.getElementById("view");
+      if(v) [...v.children].forEach(k=>{ if(k!==ck) window.__ckRO.observe(k); });
+      const tbar=document.querySelector(".topbar"); if(tbar) window.__ckRO.observe(tbar);
     }
     if(window.__ckRZ) window.removeEventListener("resize", window.__ckRZ);
     window.__ckRZ=neu; window.addEventListener("resize", neu);
     /* Waehrend eines Zieh-Vorgangs (egal welcher Regler) und danach direkt
        nachrasten - unabhaengig davon, ob der ResizeObserver gerade feuert. */
     if(window.__ckPM){ document.removeEventListener("pointermove", window.__ckPM); document.removeEventListener("pointerup", window.__ckPM); }
-    window.__ckPM=(e)=>{ if(e.type==="pointerup" || e.buttons) setTimeout(rastereRegler, 0); };
+    window.__ckPM=(e)=>{ if(e.type==="pointerup" || e.buttons) setTimeout(cockpitLayout, 0); };
     document.addEventListener("pointermove", window.__ckPM); document.addEventListener("pointerup", window.__ckPM);
-    setTimeout(rastereRegler, 0); }
+    setTimeout(cockpitLayout, 0); }
   const btn=document.getElementById("btnAbgToggle");
   const mq=window.matchMedia("(min-width:1280px)");
   const desktop=()=> mq.matches;
@@ -1289,21 +1357,26 @@ function wireCockpit(a){
       requestAnimationFrame(()=>{ const el=pageView&&pageView.el; if(el){ el.style.setProperty("--edwA","3fr"); el.style.setProperty("--edwB","7fr"); } });
     }
     const oh=parseFloat(localStorage.getItem("hamOutH")||"");
-    if(oh>=44){ const home=document.getElementById("solveOutHome"); if(home) home.style.setProperty("--outH", Math.min(oh, innerHeight*0.55)+"px"); }
+    if(oh>=44){ const home=document.getElementById("solveOutHome"); if(home){ home.style.setProperty("--outH", Math.min(oh, innerHeight*0.55)+"px"); home.dataset.manuell="1"; } }
   }catch(e){}
 
-  /* Abgaben ein/aus - Desktop blendet die Spalte, mobil tauscht sie das Territorium */
+  /* Desktop: "Meine Abgaben" blendet die rechte Spalte aus/ein */
   if(btn) btn.onclick=()=>{
-    if(desktop()){
-      const t=terrBreitePx();
-      ck.classList.toggle("ohne-abg");
-      halteTerritorium(t);
-      try{ localStorage.setItem("hamAbgAus", ck.classList.contains("ohne-abg")?"1":"0"); }catch(e){}
-    } else {
-      ck.classList.toggle("mob-abg");
-      btn.innerHTML = ck.classList.contains("mob-abg") ? "🌍 Territorium" : "🗂️ Meine Abgaben";
-    }
+    if(!desktop()) return;
+    const t=terrBreitePx();
+    ck.classList.toggle("ohne-abg");
+    halteTerritorium(t);
+    try{ localStorage.setItem("hamAbgAus", ck.classList.contains("ohne-abg")?"1":"0"); }catch(e){}
   };
+  /* iPad/schmal: Pillen-Umschalter - die Abgaben schieben sich ueber den Code */
+  const sw=document.getElementById("scSwitch");
+  if(sw) sw.querySelectorAll("button[data-m]").forEach(b=> b.onclick=()=>{
+    const abg=b.dataset.m==="abg";
+    setzeAbgabenOverlay();
+    ck.classList.toggle("mob-abg", abg);
+    sw.classList.toggle("abg", abg);
+    sw.querySelectorAll("button[data-m]").forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b?"true":"false"); });
+  });
 
   /* rechter Regler: Code <-> Abgaben, Territorium bleibt stehen */
   const sp=document.getElementById("ckSplit");
@@ -1327,6 +1400,7 @@ function wireCockpit(a){
   if(grip && home) grip.addEventListener("pointerdown",(e)=>{
     e.preventDefault();
     const unten=home.getBoundingClientRect().bottom;
+    home.dataset.manuell="1"; home.dataset.schrumpf="0"; home.style.removeProperty("--outEff");
     const move=(ev)=>{
       const h=Math.max(44, Math.min(innerHeight*0.55, unten-ev.clientY-8));
       home.style.setProperty("--outH", h+"px");
@@ -1450,12 +1524,12 @@ async function solveAssignment(assignmentId){
   { const ts=document.getElementById("tbSlot"); if(ts) ts.innerHTML=`<button class="btn btn-primary" id="btnSubmit">📤 Abgeben</button>`; }
   { const tb=document.getElementById("tbBack"); if(tb) tb.innerHTML=`<button class="btn btn-ghost btn-sm" id="tbBackBtn">← zurück</button>`; }
   document.getElementById("view").innerHTML = `
-    <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<button class="btn btn-ghost btn-sm" id="btnAbgToggle">🗂️ Meine Abgaben</button></div>
+    <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<button class="btn btn-ghost btn-sm" id="btnAbgToggle">🗂️ Meine Abgaben</button><div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
     ${a.description?`<div class="card ab-desc"><b>Aufgabe:</b> ${esc(a.description)}${a.goal?`<div class="muted" style="margin-top:5px;font-size:13px">🎯 Ziel: ${esc(goalLabel(a.goal))}${esc(weltenLabel(a))}</div>`:""}</div>`:""}
-    ${a.hint?`<div id="hintBox" class="card" style="display:none;margin:0 0 8px;background:#fffaf0">💡 ${esc(a.hint)}</div>`:""}
-    <div id="curComment">${curComment?`<div class="card" style="margin:0 0 8px;background:#eef6ff;border-color:#bcd9f5"><b>💬 Rückmeldung deiner Lehrkraft:</b><div style="margin-top:4px;white-space:pre-wrap">${esc(curComment.body)}</div></div>`:""}</div>
+    ${a.hint?`<div id="hintBox" class="ab-note hint" style="display:none"><div>💡 ${esc(a.hint)}</div></div>`:""}
+    <div id="curComment">${curComment?rueckmeldungHtml(curComment.body):""}</div>
     <div id="editNote" class="editnote" style="display:none"></div>
-    <div id="draftNote">${draftGeladen?`<div class="card" style="margin:0 0 8px;background:#f0f7ff;border-color:#bcd9f5;padding:9px 13px;font-size:13px">✏️ <b>Weiter, wo du warst:</b> dein automatisch gespeicherter Stand vom ${esc(fmtDateTime(draft.updated_at))} wurde geladen${current?` – noch nicht abgegeben. Über „🗂️ Meine Abgaben" kommst du an die abgegebene Fassung.`:"."}</div>`:""}</div>
+    <div id="draftNote">${draftGeladen?`<div class="ab-note draft"><div>✏️ <b>Weiter, wo du warst:</b> dein automatisch gespeicherter Stand vom ${esc(fmtDateTime(draft.updated_at))} wurde geladen${current?` – noch nicht abgegeben. Über „🗂️ Meine Abgaben" kommst du an die abgegebene Fassung.`:"."}</div><button type="button" class="ab-x" id="draftNoteX" title="Hinweis schließen">✕</button></div>`:""}</div>
     <div class="cockpit" id="cockpit">
       <div class="ck-main">
         <div id="solveWeltBarHome"><div class="card" id="solveWeltBar" style="margin-bottom:8px;padding:8px 12px;display:none"></div></div>
@@ -1483,8 +1557,9 @@ async function solveAssignment(assignmentId){
     <div id="solveOutHome"></div>
     <span id="draftMsg"></span>`;
   { const tb=document.getElementById("tbBackBtn"); if(tb) tb.onclick=()=> studentClassView(a.class_id); }
+  { const x=document.getElementById("draftNoteX"); if(x) x.onclick=()=>{ const dn=document.getElementById("draftNote"); if(dn) dn.innerHTML=""; }; }
   wireCockpit(a);
-  if(a.hint){ const hb=document.getElementById("hintBox"), bh=document.getElementById("btnHint"); if(hb&&bh) bh.onclick=()=>{ const show=hb.style.display==="none"; hb.style.display=show?"block":"none"; bh.textContent=show?"💡 Tipp verbergen":"💡 Tipp anzeigen"; }; }
+  if(a.hint){ const hb=document.getElementById("hintBox"), bh=document.getElementById("btnHint"); if(hb&&bh) bh.onclick=()=>{ const show=hb.style.display==="none"; hb.style.display=show?"":"none"; bh.textContent=show?"💡 Tipp verbergen":"💡 Tipp anzeigen"; }; }
   hamsterDraftStart(a.id, draftGeladen ? draft.code : null);
   { const w0=welten(a)[0];
     pageView = new HamsterView("#solveHost", { mode:"solve", model:w0.territory, code, fill:true, goal:w0.goal, commands: a.show_commands!==false,
@@ -1534,7 +1609,10 @@ function setEditNote(){
 function renderSolveComment(subId){
   const el=document.getElementById("curComment"); if(!el||!solveState) return;
   const c=(solveState.comments||[]).find(x=>x.submission_id===subId && x.released);
-  el.innerHTML = c ? `<div class="card" style="background:#eef6ff;border-color:#bcd9f5"><b>💬 Rückmeldung deiner Lehrkraft:</b><div style="margin-top:4px;white-space:pre-wrap">${esc(c.body)}</div></div>` : "";
+  el.innerHTML = c ? rueckmeldungHtml(c.body) : "";
+}
+function rueckmeldungHtml(body){
+  return `<div class="ab-note info"><div><b>💬 Rückmeldung deiner Lehrkraft:</b> <span style="white-space:pre-wrap">${esc(body)}</span></div></div>`;
 }
 function loadVersion(sub){
   if(!sub||!solveState) return;
@@ -5036,7 +5114,10 @@ async function javaSandboxProject(projectId){
 const PATCH_NOTES = [
   { v:"2.47", date:"29. August 2026", title:"🖥️ Cockpit-Ansicht · ✨ Feinschliff mit Leben", items:[
     `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen – die Seite selbst scrollt nie. <b>📤 Abgeben</b> sitzt mittig in der Kopfleiste, „← zurück" und 🏠 rechts daneben.`,
-    `<b>„🗂️ Meine Abgaben"-Knopf</b> rechts neben der Überschrift: Am Desktop blendet er die Abgaben-Spalte aus (der Platz geht an den Code, das Territorium bleibt stehen) und wieder ein. Auf iPad/kleineren Bildschirmen (50:50-Ansicht) tauscht derselbe Knopf das Territorium gegen die Abgaben – und heißt dann „🌍 Territorium".`,
+    `<b>„🗂️ Meine Abgaben"-Knopf</b> rechts neben der Überschrift: Am Desktop blendet er die Abgaben-Spalte aus (der Platz geht an den Code, das Territorium bleibt stehen) und wieder ein.`,
+    `<b>Fürs iPad:</b> Auf schmaleren Bildschirmen (Territorium und Code 50:50) erscheint oben ein Umschalter <b>📝 Programm | 🗂️ Abgaben</b>. Die Abgaben gleiten mit einer Animation über das Code-Fenster – das Territorium bleibt sichtbar, so lässt sich eine geöffnete Abgabe direkt laufen lassen.`,
+    `<b>Kleine Fenster:</b> Wird es in der Höhe eng, wird zuerst die Ausgabe etwas kleiner. Reicht das nicht, darf die Seite scrollen, und Territorium, Code und Abgaben behalten eine bedienbare Mindesthöhe, statt zusammengequetscht zu werden.`,
+    `<b>Dunkelmodus:</b> Tipp, Rückmeldung der Lehrkraft und der Hinweis „Weiter, wo du warst" waren im Dunkelmodus hell hinterlegt und kaum lesbar – jetzt passend dunkel und kompakter. Der Hinweis „Weiter, wo du warst" lässt sich mit ✕ schließen.`,
     `<b>„🎉 Ziel erreicht" verschiebt nichts mehr:</b> Der Platz für das Banner ist von Anfang an reserviert, es legt sich beim Einblenden über die Territoriumsfläche – das Territorium bleibt an Ort und Stelle.`,
     `<b>Feinschliff-Animationen:</b> Knöpfe, Karten, Zeilen und Matrix-Zellen reagieren jetzt spürbar aufs Anfahren und Drücken – kleine, weiche Bewegungen, die Symbole nicken kurz. Keine Dauer-Animationen, nichts blinkt von allein; wer im System „Bewegung reduzieren" eingestellt hat, bekommt gar keine.`,
     `<b>Die Undo/Redo-Pfeile</b> unter „Dein Programm" sind jetzt richtig herum gedreht.`,
@@ -5412,7 +5493,7 @@ function patchNotesDialog(){
 }
 
 /* ---------- Footer: Versionsnummer (aus den Patch-Notes) + Copyright ---------- */
-const APP_BUILD = "2026-08-29 02:30";   // letztes Update (im Patch-Notes-Dialog angezeigt)
+const APP_BUILD = "2026-12-04 17:00";   // letztes Update (im Patch-Notes-Dialog angezeigt)
 /* ============================================================================
    Browser-Zurück (SPA-History) + Favicon/Titel je Tool
    ============================================================================ */
