@@ -1360,7 +1360,7 @@ function wireCockpit(a){
     if(oh>=44){ const home=document.getElementById("solveOutHome"); if(home){ home.style.setProperty("--outH", Math.min(oh, innerHeight*0.55)+"px"); home.dataset.manuell="1"; } }
   }catch(e){}
 
-  /* Desktop: X im Abgabenfenster klappt die Spalte zu, das Symbol oben rechts
+  /* Desktop: X oben rechts im Abgabenfenster klappt die Spalte zu, das Symbol oben rechts
      im Code-Fenster wieder auf. Der Platz geht an den Code bzw. kommt von ihm,
      das Territorium bleibt stehen. Auf dem iPad gibt es beides nicht (Umschalter). */
   const setzeAbgaben=(zeigen)=>{
@@ -1557,7 +1557,7 @@ async function solveAssignment(assignmentId){
       <div class="ck-split" id="ckSplit" title="Breite der Abgaben-Spalte ziehen"></div>
       <aside class="ck-side">
         <div class="side-pane">
-          <div class="sp-head"><button type="button" class="sp-x" id="abgZu" title="Abgaben ausblenden" aria-label="Abgaben ausblenden">✕</button>🗂️ Meine Abgaben <span class="badge gray" id="histCount" style="display:none">0</span></div>
+          <div class="sp-head">🗂️ Meine Abgaben <span class="badge gray" id="histCount" style="display:none">0</span><button type="button" class="sp-x" id="abgZu" title="Abgaben ausblenden" aria-label="Abgaben ausblenden">✕</button></div>
           <div class="sp-body" id="histCard"></div>
           <div class="sp-foot" id="myNoteCard">
             <h3 style="margin:0 0 8px;font-size:15px">✍️ Mein Kommentar an die Lehrkraft <span class="muted" style="font-weight:600;font-size:12px">(optional, zur geöffneten Abgabe)</span></h3>
@@ -5133,7 +5133,7 @@ async function javaSandboxProject(projectId){
 const PATCH_NOTES = [
   { v:"2.47", date:"29. August 2026", title:"🖥️ Cockpit-Ansicht · ✨ Feinschliff mit Leben", items:[
     `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile (standardmäßig 3 Zeilen) sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen. <b>📤 Abgeben</b> sitzt rechts in der Werkzeugleiste über deinem Programm, „← zurück" und 🏠 oben rechts in der Kopfleiste.`,
-    `<b>Abgaben zuklappen:</b> Am Desktop schließt das ✕ oben links im Fenster „Meine Abgaben" die Spalte (der Platz geht an den Code, das Territorium bleibt stehen). Ein kleines Symbol oben rechts im Code-Fenster klappt sie wieder auf.`,
+    `<b>Abgaben zuklappen:</b> Am Desktop schließt das ✕ oben rechts im Fenster „Meine Abgaben" die Spalte (der Platz geht an den Code, das Territorium bleibt stehen). Ein kleines Symbol oben rechts im Code-Fenster klappt sie wieder auf.`,
     `<b>Fürs iPad:</b> Auf schmaleren Bildschirmen (Territorium und Code 50:50) erscheint oben ein Umschalter <b>📝 Programm | 🗂️ Abgaben</b>. Die Abgaben gleiten mit einer Animation über das Code-Fenster – das Territorium bleibt sichtbar, so lässt sich eine geöffnete Abgabe direkt laufen lassen.`,
     `<b>Kleine Fenster:</b> Wird es in der Höhe eng, wird zuerst die Ausgabe etwas kleiner. Reicht das nicht, darf die Seite scrollen, und Territorium, Code und Abgaben behalten eine bedienbare Mindesthöhe, statt zusammengequetscht zu werden.`,
     `<b>Dunkelmodus:</b> Tipp, Rückmeldung der Lehrkraft und der Hinweis „Weiter, wo du warst" waren im Dunkelmodus hell hinterlegt und kaum lesbar – jetzt passend dunkel und kompakter. Der Hinweis „Weiter, wo du warst" lässt sich mit ✕ schließen.`,
