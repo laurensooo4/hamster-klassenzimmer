@@ -10,7 +10,7 @@
   /* ---------- Emojis einpacken: ALLE Symbole der Seite leben --------------- */
   var EMOJI_RE=null;
   try{ EMOJI_RE=new RegExp("^([\\p{Extended_Pictographic}\\u{FE0F}\\u{200D}\\u{20E3}\\u{1F3FB}-\\u{1F3FF}]+)","u"); }catch(e){}
-  var ZIELE=".btn,.abtn,.cbtn,.tool,.ticon,.badge,.chip,.menu-item,.crumb,.brand,.empty,.page-head h2,h2,h3,.row .t,.stat .k,.cell,.hv-ph,.edbar span,.smtab,.sicon";
+  var ZIELE=".btn,.abtn,.cbtn,.tool,.ticon,.badge,.chip,.menu-item,.crumb,.brand,.empty,.page-head h2,h2,h3,.row .t,.stat .k,.cell,.hv-ph,.edbar > span,.smtab,.sicon";
   function packeEmojis(wurzel){
     if(!EMOJI_RE || !wurzel || !wurzel.querySelectorAll) return;
     var elemente;
@@ -20,6 +20,10 @@
       /* schon verpackt UND Verpackung noch vorhanden? Der Start-Knopf z. B.
          schreibt seinen Text bei jedem Zustandswechsel neu - dann ist der
          Span weg und wir verpacken einfach nochmal. */
+      /* eine Huelle selbst (oder etwas darin) nie erneut verpacken - sonst
+         verschachtelt sich das Emoji bei jedem Durchlauf eine Ebene tiefer */
+      if(el.classList && el.classList.contains("pr-ico")) continue;
+      if(el.closest && el.closest(".pr-ico")) continue;
       if(el.firstElementChild && el.firstElementChild.classList && el.firstElementChild.classList.contains("pr-ico")) continue;
       if(el.dataset && el.dataset.prIco==="0") continue;
       if(el.closest && el.closest(".editor,.codebox,textarea,pre,code,.out")) continue;
