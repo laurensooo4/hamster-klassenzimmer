@@ -702,6 +702,8 @@ function injectStyles(){
   /* Zeile unter "Dein Programm": Rueckgaengig / Wiederholen */
   .hv .edbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line2,#eef2f7);background:var(--hvBar,#fafbfd)}
   .hv .edbar .cbtn{padding:4px 13px;font-size:16px;line-height:1.2}
+  .hv .edbar .edslot{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .hv .edbar .edslot:empty{display:none}
   /* Die Pfeil-Zeichen wirken ungedreht "kopflastig" - Rueckgaengig zeigt um
      90° gegen den Uhrzeigersinn gedreht nach links, Wiederholen nach rechts. */
   .hv .edbar .eundo .pf{display:inline-block;transform:rotate(-90deg)}
@@ -813,7 +815,7 @@ class HamsterView{
     const editorPane = hasEditor ? `
       <div class="hv-pane">
         <div class="hv-ph">📝 ${m==="view"?"Abgegebener Code":"Dein Programm"}</div>
-        ${m==="solve"?'<div class="edbar"><button class="cbtn eundo" type="button" title="Rückgängig (Strg+Z)"><span class="pf">↺</span></button><button class="cbtn eredo" type="button" title="Wiederholen (Strg+Y)"><span class="pf">↻</span></button><span style="font-size:11px;color:var(--muted,#7a8aa0)">Rückgängig · Wiederholen</span></div>':''}
+        ${m==="solve"?'<div class="edbar"><button class="cbtn eundo" type="button" title="Rückgängig (Strg+Z)"><span class="pf">↺</span></button><button class="cbtn eredo" type="button" title="Wiederholen (Strg+Y)"><span class="pf">↻</span></button><span style="font-size:11px;color:var(--muted,#7a8aa0)">Rückgängig · Wiederholen</span><span class="edslot"></span></div>':''}
         <div class="editor">
           <div class="gut"><div class="gutInner">1</div></div>
           <div class="codebox"><pre class="codeHL"></pre><textarea class="code" spellcheck="false" wrap="off" ${m==="view"?"readonly":""}></textarea><div class="actLine"></div></div>
@@ -981,7 +983,11 @@ class HamsterView{
     this._layout();
   }
   _layout(){
-    const w=this.boardWrap.clientWidth-24, h=this.boardWrap.clientHeight-24;
+    /* echte Innenabstaende abziehen: mit Ziel-Streifen ist oben 58 px statt 12
+       reserviert - pauschal 24 liess das Feld unten ueber die Kacheln ragen */
+    const st=getComputedStyle(this.boardWrap);
+    const w=this.boardWrap.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
+    const h=this.boardWrap.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
     if(w<=0||h<=0) return;
     this.cell=Math.max(14, Math.floor(Math.min(w/this.model.cols, h/this.model.rows)));
     this.board.style.setProperty("--cell",this.cell+"px");

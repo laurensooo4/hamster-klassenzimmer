@@ -725,7 +725,7 @@ function solveSetWelt(i){
   if(pageView){ try{ pageView.destroy(); }catch(e){} }
   pageView = new HamsterView("#solveHost", { mode:"solve", model:ws[i].territory, code, fill:true, goal:ws[i].goal, commands: s.a.show_commands!==false,
                                             onCode: hamsterDraftTick, onRunEnd: solveAutoWeltCheck, onLayout: cockpitHoehe });
-  solveRenderWeltBar(); mountWeltBar("solveWeltBar"); mountKonsole();
+  solveRenderWeltBar(); mountWeltBar("solveWeltBar"); mountKonsole(); mountAbgeben();
 }
 
 
@@ -1251,7 +1251,7 @@ function rastereRegler(){
       Bildschirm, die Infokarten darueber scrollen weg.
    Gerechnet wird mit der Hoehe, die ohne Eingriff zur Verfuegung stuende -
    so kann der Modus nicht hin- und herspringen. */
-const CK_MIN = 400, OUT_MIN = 64;
+const CK_MIN = 400, OUT_MIN = 54;   // 54 px = 2 Zeilen Ausgabe
 function pruefeHoehe(){
   const v=document.getElementById("view"), ck=document.getElementById("cockpit");
   if(!v || !ck || !v.classList.contains("weit")) return;
@@ -1474,6 +1474,13 @@ function cockpitHoehe(vh){
 /* Die Konsole der Hamster-Ansicht in voller Breite UNTER das Cockpit haengen -
    so laeuft sie auch unter der Abgaben-Spalte durch (Skizze von Sebastian).
    Die Engine schreibt ueber ihre gemerkte Referenz (out_) weiter hinein. */
+/* Der Abgeben-Knopf sitzt rechts in der Werkzeugleiste des Code-Fensters.
+   Bei jedem Neuaufbau der Ansicht (Weltwechsel) wird derselbe Knopf wieder
+   eingehaengt - Zustand und Klick-Verdrahtung bleiben erhalten. */
+function mountAbgeben(){
+  const b=mountAbgeben._b, slot=document.querySelector("#solveHost .edslot");
+  if(b && slot && b.parentNode!==slot) slot.appendChild(b);
+}
 function mountKonsole(){
   const home=document.getElementById("solveOutHome");
   const out=pageView && pageView.out_;
@@ -1521,7 +1528,7 @@ async function solveAssignment(assignmentId){
      unten fixiert (Hoehengriff), kein Seiten-Scroll. Mobil (unter 1280 px)
      zwei Spalten 50:50; "Meine Abgaben" tauscht das Territorium aus. */
   { const v=document.getElementById("view"); if(v) v.classList.add("weit"); }
-  { const ts=document.getElementById("tbSlot"); if(ts) ts.innerHTML=`<button class="btn btn-primary" id="btnSubmit">📤 Abgeben</button>`; }
+  { const b=document.createElement("button"); b.className="btn btn-primary"; b.id="btnSubmit"; b.textContent="📤 Abgeben"; mountAbgeben._b=b; }
   { const tb=document.getElementById("tbBack"); if(tb) tb.innerHTML=`<button class="btn btn-ghost btn-sm" id="tbBackBtn">← zurück</button>`; }
   document.getElementById("view").innerHTML = `
     <div class="page-head" style="gap:12px"><h2 style="margin:0">${esc(a.title)}</h2><span id="solveStatus">${statusHtml}</span><div class="spacer"></div>${a.hint?`<button class="btn btn-ghost btn-sm" id="btnHint">💡 Tipp anzeigen</button>`:""}<button class="btn btn-ghost btn-sm" id="btnAbgToggle">🗂️ Meine Abgaben</button><div class="sc-switch" id="scSwitch"><span class="pill"></span><button type="button" data-m="code" class="on">📝 Programm</button><button type="button" data-m="abg">🗂️ Abgaben</button></div></div>
@@ -1564,7 +1571,7 @@ async function solveAssignment(assignmentId){
   { const w0=welten(a)[0];
     pageView = new HamsterView("#solveHost", { mode:"solve", model:w0.territory, code, fill:true, goal:w0.goal, commands: a.show_commands!==false,
                                               onCode: hamsterDraftTick, onRunEnd: solveAutoWeltCheck, onLayout: cockpitHoehe }); }
-  solveRenderWeltBar(); mountWeltBar("solveWeltBar"); mountKonsole();
+  solveRenderWeltBar(); mountWeltBar("solveWeltBar"); mountKonsole(); mountAbgeben();
   renderHistoryCard();
   const sb2=document.getElementById("btnSamples"); if(sb2) sb2.onclick=()=> openSamplesViewer(a, samples);
   document.getElementById("btnToLive").onclick = ()=> loadVersion(solveState.current);
@@ -5113,7 +5120,7 @@ async function javaSandboxProject(projectId){
 
 const PATCH_NOTES = [
   { v:"2.47", date:"29. August 2026", title:"🖥️ Cockpit-Ansicht · ✨ Feinschliff mit Leben", items:[
-    `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen – die Seite selbst scrollt nie. <b>📤 Abgeben</b> sitzt mittig in der Kopfleiste, „← zurück" und 🏠 rechts daneben.`,
+    `<b>Alles im Blick, ohne Scrollen:</b> Die Aufgabenseite zeigt <b>Territorium | Code | Meine Abgaben</b> nebeneinander (30/40/30). Zwei Regler dazwischen verschieben die Spalten; die Ausgabezeile (standardmäßig 3 Zeilen) sitzt fest am unteren Rand und lässt sich am Griff in der Höhe ziehen. <b>📤 Abgeben</b> sitzt rechts in der Werkzeugleiste über deinem Programm, „← zurück" und 🏠 oben rechts in der Kopfleiste.`,
     `<b>„🗂️ Meine Abgaben"-Knopf</b> rechts neben der Überschrift: Am Desktop blendet er die Abgaben-Spalte aus (der Platz geht an den Code, das Territorium bleibt stehen) und wieder ein.`,
     `<b>Fürs iPad:</b> Auf schmaleren Bildschirmen (Territorium und Code 50:50) erscheint oben ein Umschalter <b>📝 Programm | 🗂️ Abgaben</b>. Die Abgaben gleiten mit einer Animation über das Code-Fenster – das Territorium bleibt sichtbar, so lässt sich eine geöffnete Abgabe direkt laufen lassen.`,
     `<b>Kleine Fenster:</b> Wird es in der Höhe eng, wird zuerst die Ausgabe etwas kleiner. Reicht das nicht, darf die Seite scrollen, und Territorium, Code und Abgaben behalten eine bedienbare Mindesthöhe, statt zusammengequetscht zu werden.`,
