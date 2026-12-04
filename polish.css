@@ -80,7 +80,7 @@ table.matrix tbody tr:hover{background:rgba(88,204,2,.05)}
 
 /* ---------- 7) Eingaben, Fokus, Rollbalken -------------------------------- */
 .input{transition:border-color .15s,box-shadow .15s}
-.input:focus{box-shadow:0 0 0 3px rgba(88,204,2,.13);border-color:var(--green)!important}
+.input:focus{box-shadow:0 0 0 3px rgba(28,176,246,.14)}   /* Rand bleibt blau wie im Grundstil (var(--blue)) */
 :where(button,a,.abtn,.cbtn):focus-visible{outline:3px solid rgba(88,204,2,.5);outline-offset:2px;border-radius:10px}
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:transparent}
