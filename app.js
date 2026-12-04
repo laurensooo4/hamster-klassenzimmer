@@ -1351,11 +1351,10 @@ function wireCockpit(a){
   try{
     const b=parseFloat(localStorage.getItem("hamAbgW")||"");
     if(b>=230) ck.style.setProperty("--ckB", b+"px");
-    if(desktop() && localStorage.getItem("hamAbgAus")==="1"){
-      ck.classList.add("ohne-abg");
-      /* Territorium behaelt seine 30 % der Seite: 30:70 innerhalb der Ansicht */
-      requestAnimationFrame(()=>{ const el=pageView&&pageView.el; if(el){ el.style.setProperty("--edwA","3fr"); el.style.setProperty("--edwB","7fr"); } });
-    }
+    /* Beim Oeffnen sind immer alle drei Fenster offen - wer die Abgaben
+       einklappt, soll sehen, dass er das selbst getan hat. Der Zustand wird
+       deshalb bewusst nicht gemerkt (alter Merker wird entfernt). */
+    localStorage.removeItem("hamAbgAus");
     const oh=parseFloat(localStorage.getItem("hamOutH")||"");
     if(oh>=44){ const home=document.getElementById("solveOutHome"); if(home){ home.style.setProperty("--outH", Math.min(oh, innerHeight*0.55)+"px"); home.dataset.manuell="1"; } }
   }catch(e){}
@@ -1368,7 +1367,6 @@ function wireCockpit(a){
     const t=terrBreitePx();
     ck.classList.toggle("ohne-abg", !zeigen);
     halteTerritorium(t);
-    try{ localStorage.setItem("hamAbgAus", zeigen?"0":"1"); }catch(e){}
     cockpitLayout();
   };
   { const zu=document.getElementById("abgZu");
