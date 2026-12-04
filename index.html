@@ -330,10 +330,11 @@
   .side-pane .sp-body{flex:1;overflow:auto;padding:10px 12px;min-height:0}
   /* X zum Zuklappen (oben rechts) und Ausklapp-Symbol im Code-Fenster - beide
      mit negativem Rand, damit die Kopfzeilen aller Spalten gleich hoch bleiben */
-  .side-pane .sp-x{flex:0 0 auto;width:22px;height:22px;margin:-4px -4px -4px auto;padding:0;border:0;border-radius:7px;background:none;
-    color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-    transition:background .15s,color .15s}
-  .side-pane .sp-x:hover{background:var(--line2);color:var(--ink)}
+  /* Einklapp-Symbol: gleiche Form wie das Ausklapp-Symbol im Code-Fenster */
+  .side-pane .sp-x{flex:0 0 auto;width:28px;height:22px;margin:-4px -4px -4px auto;padding:0;border:1px solid var(--line);border-radius:7px;
+    background:var(--card);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:background .15s,color .15s,border-color .15s}
+  .side-pane .sp-x:hover{color:var(--green-d);border-color:var(--green);background:var(--green-l)}
   .abg-auf{display:none;width:28px;height:22px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--card);
     color:var(--muted);cursor:pointer;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s}
   .abg-auf:hover{color:var(--green-d);border-color:var(--green);background:var(--green-l)}
@@ -398,7 +399,7 @@
   <script src="filiusview.js?v=h6"></script>
   <script src="javaengine.js?v=j2"></script>
   <script src="javaview.js?v=j5"></script>
-  <script src="app.js?v=h69"></script>
+  <script src="app.js?v=h70"></script>
   <script src="polish.js?v=2"></script>
 </body>
 </html>
