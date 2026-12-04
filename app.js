@@ -1222,7 +1222,9 @@ function halteTerritorium(terrPx){
   const hv=document.querySelector("#solveHost .hv-main");
   const el=pageView && pageView.el;
   if(!hv || !el || terrPx==null) return;
-  const codePx=Math.max(150, hv.getBoundingClientRect().width - 7 - terrPx);   // 7px = innerer Spalt der Ansicht
+  const k=hv.children, jetzt=hv.getBoundingClientRect().width;
+  const fest=(k.length>=3) ? jetzt - k[0].getBoundingClientRect().width - k[2].getBoundingClientRect().width : 19;   // Spur + Abstaende
+  const codePx=Math.max(150, jetzt - fest - terrPx);
   el.style.setProperty("--edwA", terrPx+"fr");
   el.style.setProperty("--edwB", codePx+"fr");
 }
