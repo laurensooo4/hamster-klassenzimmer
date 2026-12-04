@@ -19,8 +19,10 @@
 :root[data-theme="dark"] .btn-ghost:hover{background:#20301a!important;color:#8fe648!important}
 
 .abtn{transition:transform .15s ease,background .15s,border-color .15s,box-shadow .15s}
-.abtn:hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-l);box-shadow:0 3px 8px rgba(88,204,2,.14)}
-:root[data-theme="dark"] .abtn:hover{background:#20301a}
+/* nur NICHT gewaehlte Knoepfe faerben - ein gewaehlter (.on) bleibt blau */
+.abtn:not(.on):hover{transform:translateY(-1px);border-color:var(--green);background:var(--green-l);box-shadow:0 3px 8px rgba(88,204,2,.14)}
+.abtn.on:hover{transform:translateY(-1px)}
+:root[data-theme="dark"] .abtn:not(.on):hover{background:#20301a}
 .abtn:active{transform:scale(.95)}
 
 .cbtn{transition:transform .14s ease,box-shadow .14s}
@@ -30,7 +32,7 @@
 .tool{transition:transform .14s,background .14s,border-color .14s}
 .tool:hover{transform:translateY(-1px)}
 .crumb{transition:transform .14s,color .14s}
-.crumb:hover{transform:translateX(-2px);color:var(--green-d)}
+.crumb:hover{transform:translateX(-2px);color:var(--blue-d)}   /* Links bleiben blau */
 .menu-item{transition:transform .13s,background .13s}
 .menu-item:hover{transform:translateX(3px)}
 .chip.chipbtn,.chip.clickable{transition:transform .14s}
@@ -81,7 +83,7 @@ table.matrix tbody tr:hover{background:rgba(88,204,2,.05)}
 /* ---------- 7) Eingaben, Fokus, Rollbalken -------------------------------- */
 .input{transition:border-color .15s,box-shadow .15s}
 .input:focus{box-shadow:0 0 0 3px rgba(28,176,246,.14)}   /* Rand bleibt blau wie im Grundstil (var(--blue)) */
-:where(button,a,.abtn,.cbtn):focus-visible{outline:3px solid rgba(88,204,2,.5);outline-offset:2px;border-radius:10px}
+:where(button,a,.abtn,.cbtn):focus-visible{outline:3px solid rgba(28,176,246,.55);outline-offset:2px;border-radius:10px}   /* Tastatur-Fokus blau wie der Browser-Standard */
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:3px solid var(--bg)}

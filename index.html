@@ -300,6 +300,11 @@
   .topbar #tbSlot .btn{padding:8px 16px;font-size:14px}
   @media (max-width:900px){ .topbar #tbSlot{position:static;transform:none} .topbar #tbSlot .btn{padding:7px 12px} }
   .topbar #tbBack{margin-right:6px}
+  /* "zurueck" ist ein Link-Knopf und bleibt blau, auch beim Anfahren */
+  .topbar #tbBack .btn{color:var(--blue)}
+  .topbar #tbBack .btn:hover{color:var(--blue-d)!important;background:#e8f6fe!important}
+  :root[data-theme="dark"] .topbar #tbBack .btn{color:#6cc7f5}
+  :root[data-theme="dark"] .topbar #tbBack .btn:hover{color:#9ad9f8!important;background:#16283a!important}
   .cockpit{flex:1 1 auto!important;min-height:280px;position:relative;display:grid;gap:0;
     grid-template-columns:minmax(0,1fr) 19px var(--ckB,29%);align-items:stretch}  /* 19px = gleiche Spur wie der linke Regler (6+7+6) */
   .cockpit.ohne-abg{grid-template-columns:minmax(0,1fr) 0 0}
@@ -376,7 +381,7 @@
   }
   
 </style>
-<link rel="stylesheet" href="polish.css?v=2">
+<link rel="stylesheet" href="polish.css?v=3">
 <script>(function(){try{var p=localStorage.getItem('themePref')||'auto';var d=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
 </head>
 <body>
